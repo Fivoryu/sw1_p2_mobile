@@ -41,6 +41,11 @@ class AuthService {
     throw AuthException(body['detail'] as String? ?? 'Sesión inválida');
   }
 
+  static bool isClienteSolicitante(CurrentUser user) {
+    final role = user.roleName.toLowerCase();
+    return role == 'cliente' || role == 'solicitante';
+  }
+
   Future<void> logout(String accessToken) async {
     await _client.post(
       Uri.parse('${AppConfig.apiUrl}/auth/logout'),

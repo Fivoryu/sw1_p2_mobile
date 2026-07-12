@@ -52,6 +52,7 @@ class WorkflowTaskSummary {
     required this.departmentName,
     required this.status,
     required this.createdAt,
+    this.nextAction = '',
   });
 
   final String id;
@@ -59,6 +60,7 @@ class WorkflowTaskSummary {
   final String? departmentName;
   final String status;
   final DateTime createdAt;
+  final String nextAction;
 
   factory WorkflowTaskSummary.fromJson(Map<String, dynamic> json) {
     return WorkflowTaskSummary(
@@ -67,6 +69,7 @@ class WorkflowTaskSummary {
       departmentName: json['department_name'] as String?,
       status: json['status'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
+      nextAction: (json['next_action'] as String?) ?? '',
     );
   }
 }

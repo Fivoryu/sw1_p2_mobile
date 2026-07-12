@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:http/http.dart' as http;
+import 'package:permission_handler/permission_handler.dart';
 
 import '../config/app_config.dart';
 
@@ -54,6 +55,13 @@ class PushNotificationService {
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(const AndroidNotificationChannel('workflow_updates', 'Trámites', description: 'Actualizaciones de trámites SW1', importance: Importance.high));
 
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      final status = await Permission.notification.request();
+      if (!status.isGranted && !status.isLimited) {
+        debugPrint('PushNotificationService: permiso de notificaciones denegado ($status)');
+      }
+    }
+
     await _messaging.requestPermission(alert: true, badge: true, sound: true);
     await _messaging.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
 
@@ -78,11 +86,14 @@ class PushNotificationService {
   }
 
   static Future<void> _sendToken(String accessToken, String token) async {
-    await http.post(
+    final response = await http.post(
       Uri.parse('${AppConfig.apiUrl}/notifications/device-tokens'),
       headers: {'Authorization': 'Bearer $accessToken', 'Content-Type': 'application/json'},
       body: jsonEncode({'token': token, 'platform': 'android'}),
     );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      debugPrint('PushNotificationService: error registrando token FCM (${response.statusCode}): ${response.body}');
+    }
   }
 
   static PushNotificationEvent _eventFromMessage(RemoteMessage message) {

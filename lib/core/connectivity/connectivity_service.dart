@@ -7,6 +7,7 @@ class ConnectivityService {
 
   final Connectivity _connectivity;
   final _controller = StreamController<bool>.broadcast();
+  StreamSubscription<List<ConnectivityResult>>? _subscription;
 
   Stream<bool> get isOnlineStream => _controller.stream;
 
@@ -17,7 +18,7 @@ class ConnectivityService {
 
   Future<void> start() async {
     _controller.add(await isOnline());
-    _connectivity.onConnectivityChanged.listen((result) {
+    _subscription = _connectivity.onConnectivityChanged.listen((result) {
       _controller.add(_hasConnection(result));
     });
   }
@@ -27,6 +28,7 @@ class ConnectivityService {
   }
 
   Future<void> dispose() async {
+    await _subscription?.cancel();
     await _controller.close();
   }
 }

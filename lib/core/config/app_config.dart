@@ -1,11 +1,18 @@
 /// Conexiones con el backend FastAPI.
 ///
-/// - Emulador Android: usar `10.0.2.2` en lugar de `localhost`.
-/// - Dispositivo físico: IP de la máquina en la red local.
+/// Production defaults require TLS. Local development must opt in explicitly:
+/// `--dart-define=API_BASE_URL=http://10.0.2.2:8000`
+/// `--dart-define=WS_URL=ws://10.0.2.2:8000/ws`
 class AppConfig {
-  static const String apiBaseUrl = 'http://192.168.0.13:8001';
+  static const String apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://api.example.com',
+  );
   static const String apiV1Prefix = '/api/v1';
-  static const String wsUrl = 'ws://192.168.0.13:8001/ws';
+  static const String wsUrl = String.fromEnvironment(
+    'WS_URL',
+    defaultValue: 'wss://api.example.com/ws',
+  );
   static const bool enableOfflineCache = true;
   static const int maxSyncRetries = 3;
   static const Duration cacheTtl = Duration(hours: 24);

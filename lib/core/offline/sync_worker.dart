@@ -8,11 +8,14 @@ class SyncWorker {
   SyncWorker({
     required SyncQueue queue,
     Map<String, SyncExecutor>? executors,
+    Future<bool> Function()? isOnline,
   })  : _queue = queue,
-        _executors = executors ?? {};
+        _executors = executors ?? {},
+        _isOnline = isOnline;
 
   final SyncQueue _queue;
   final Map<String, SyncExecutor> _executors;
+  final Future<bool> Function()? _isOnline;
   bool _running = false;
 
   void register(String type, SyncExecutor executor) {
@@ -21,6 +24,7 @@ class SyncWorker {
 
   Future<void> runOnce() async {
     if (_running) return;
+    if (_isOnline != null && !await _isOnline()) return;
     _running = true;
     try {
       for (final operation in _queue.pending()) {
